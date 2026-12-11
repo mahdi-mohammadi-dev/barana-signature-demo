@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>دیوار یادگاری نوو | هر امضا یک خاطره</title>
+    <meta name="description" content="تجربه تعاملی ثبت امضا و یادگاری در غرفه نوو" />
+    <!-- فونت‌های فارسی باکیفیت از Google Fonts و Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-obsidian: #f4f6ff;
+            --gold-champagne: #0b0b9f;
+            --gold-deep: #08086f;
+            --ivory-text: #090976;
+            --slate-muted: #65658d;
+            --font-display: 'IBM Plex Sans Arabic', 'Vazirmatn', 'Noto Sans Arabic', sans-serif;
+            --font-body: 'Vazirmatn', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
+        }
+        * {
+            font-family: var(--font-body);
+            font-feature-settings: "kern" 1, "liga" 1;
+            box-sizing: border-box;
+        }
+        h1, h2, h3, .font-display {
+            font-family: var(--font-display);
+            letter-spacing: -0.01em;
+            line-height: 1.45;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f5f7ff 58%, #e9edff 100%);
+            color: var(--ivory-text);
+            line-height: 1.7;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #webgl-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+        }
+        #webgl-canvas:active {
+            cursor: grabbing;
+        }
+        /* سطوح شیشه‌ای مینیمال با حاشیه بسیار ظریف */
+        .luxury-glass {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(11, 11, 159, 0.12);
+            box-shadow: 0 18px 50px rgba(8, 8, 111, 0.12);
+        }
+        .luxury-modal {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid rgba(11, 11, 159, 0.14);
+            box-shadow: 0 32px 90px rgba(8, 8, 111, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        /* دکمه اصلی آبی نوو */
+        .btn-prestige {
+            background: linear-gradient(135deg, #1010ad 0%, #07076d 100%);
+            color: #ffffff;
+            box-shadow: 0 12px 34px rgba(11, 11, 159, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-prestige:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 17px 42px rgba(11, 11, 159, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            filter: brightness(1.04);
+        }
+        .btn-prestige:active {
+            transform: translateY(0px) scale(0.99);
+        }
+        /* فیلدهای ورودی مینیمال */
+        .minimal-input {
+            background: rgba(247, 248, 255, 0.92);
+            border: 1px solid rgba(11, 11, 159, 0.12);
+            transition: border-color 0.25s ease, background-color 0.25s ease;
+        }
+        .minimal-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: rgba(11, 11, 159, 0.55);
+            box-shadow: 0 0 0 4px rgba(11, 11, 159, 0.06);
+        }
+        /* بوم امضای دیجیتال */
+        #signature-pad {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(11, 11, 159, 0.25);
+            border-radius: 9999px;
+        }
+        /* هویت بصری NOVO */
+        .brand-header { padding-top: 20px; }
+        .brand-lockup { min-height: 64px; padding: 9px 18px 9px 14px; border-radius: 22px; }
+        .brand-logo { width: clamp(112px, 11vw, 154px); height: auto; display: block; mix-blend-mode: multiply; animation: brandFloat 5.5s ease-in-out infinite; }
+        .brand-copy { border-right: 1px solid rgba(11,11,159,.12); padding-right: 14px; }
+        .brand-copy strong { color: #090976; display: block; font-size: .82rem; }
+        .brand-copy small { color: #74749a; display: block; font-size: .68rem; margin-top: 1px; }
+        .brand-count { color: #0b0b9f; background: rgba(11,11,159,.07); border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
+        .brand-tools button { color: #60608a !important; }
+        #showcase-btn { color: #0b0b9f !important; background: rgba(11,11,159,.07) !important; border-color: rgba(11,11,159,.16) !important; }
+        .brand-intro { position: fixed; z-index: 12; top: 50%; right: clamp(24px, 6vw, 90px); transform: translateY(-50%); width: min(390px, 31vw); pointer-events: none; }
+        .brand-intro .kicker { color: #0b0b9f; font: 700 .7rem var(--font-body); letter-spacing: .18em; direction: ltr; text-align: right; }
+        .brand-intro h2 { color: #08086f; font-size: clamp(2.1rem, 3.8vw, 4.7rem); line-height: 1.18; letter-spacing: -.05em; margin: 12px 0; }
+        .brand-intro h2 span { color: transparent; -webkit-text-stroke: 1.3px #0b0b9f; }
+        .brand-intro p { color: #696991; font-size: clamp(.85rem, 1vw, 1rem); line-height: 1.95; max-width: 340px; }
+        .brand-cta-wrap p { color: #696991 !important; font-size: .75rem !important; }
+        #open-modal-btn { border: 1px solid rgba(255,255,255,.25); }
+        #sign-modal, #inspect-modal { background: rgba(6, 6, 91, .54) !important; }
+        #sign-modal .luxury-modal, #inspect-modal .luxury-modal { color: #090976; }
+        #sign-modal h2, #inspect-message { color: #090976 !important; }
+        #sign-modal label, #sign-modal p, #inspect-role, #inspect-date { color: #676790 !important; }
+        #sign-modal label { font-size: .88rem !important; }
+        #sign-modal .preset-msg, #clear-sign-btn { font-size: .78rem !important; }
+        #sign-modal p { font-size: .86rem !important; line-height: 1.8; }
+        #sign-modal input, #sign-modal textarea { color: #090976 !important; }
+        #sign-modal input::placeholder, #sign-modal textarea::placeholder { color: rgba(80,80,130,.48) !important; }
+        #close-modal-btn, #close-inspect-btn { color: #0b0b9f !important; background: rgba(11,11,159,.07) !important; }
+        #signature-pad { background: linear-gradient(145deg,#fff,#f1f3ff); }
+        #signature-pad + div { border-color: rgba(11,11,159,.1) !important; }
+        #sign-placeholder { color: rgba(11,11,159,.28) !important; }
+        .preset-msg { color: #5f5f89 !important; border-color: rgba(11,11,159,.12) !important; background: rgba(11,11,159,.035) !important; }
+        #toast-box { color: #090976 !important; border-color: rgba(11,11,159,.2) !important; }
+        #toast-dot { background: #0b0b9f !important; }
+        @keyframes brandFloat { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-4px) rotate(-.5deg)} }
+        @media (max-width: 880px) {
+            .brand-copy { display:none; }
+            .brand-lockup { min-height:54px; padding:8px 13px; }
+            .brand-intro { top: 112px; right: 24px; left: 24px; transform:none; width:auto; text-align:right; }
+            .brand-intro h2 { font-size:clamp(2rem,10vw,3.8rem); max-width: 430px; }
+            .brand-intro p { display:none; }
+        }
+        @media (max-width: 560px) {
+            .brand-header { align-items:flex-start; }
+            .brand-logo { width: 100px; }
+            .brand-count { font-size:.65rem; }
+            .brand-intro { top: 96px; }
+            .brand-intro h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#0b0b9f]/20 selection:text-[#0b0b9f]">
+
+    <!-- بوم سه‌بعدی گالری -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- هدر برند NOVO -->
+    <header class="brand-header fixed top-0 left-0 right-0 z-20 px-4 sm:px-8 flex items-center justify-between pointer-events-none">
+        <div class="brand-lockup luxury-glass flex items-center gap-4 pointer-events-auto">
+            <img class="brand-logo" src="/novo-logo.png" alt="لوگوی نوو" />
+            <div class="brand-copy">
+                <strong>دیوار یادگاری نوو</strong>
+                <small>هر امضا، یک ردِ ماندگار</small>
+            </div>
+            <span class="brand-count text-[11px] font-semibold tabular-nums"><span id="total-count">0</span> یادگاری</span>
+        </div>
+
+        <!-- ابزارهای ظریف گوشه بالا -->
+        <div class="brand-tools luxury-glass rounded-full p-1.5 flex items-center gap-1 pointer-events-auto">
+            <button id="showcase-btn" class="px-3.5 py-2 rounded-full text-[11px] font-medium flex items-center gap-2 transition cursor-pointer text-[#0b0b9f] bg-[#0b0b9f]/10 border border-[#0b0b9f]/25" title="چرخش و نمایش خودکار آثار">
+                <i id="showcase-icon" class="fa-solid fa-play text-[9px]"></i>
+                <span class="hidden md:inline">نمایش خودکار</span>
+            </button>
+
+            <button id="reset-cam-btn" class="w-8 h-8 rounded-full hover:bg-white/5 flex items-center justify-center text-[#676790] hover:text-[#090976] transition cursor-pointer" title="بازنشانی زاویه دید">
+                <i class="fa-solid fa-compass text-xs"></i>
+            </button>
+
+            <button id="export-btn" class="w-8 h-8 rounded-full hover:bg-white/5 flex items-center justify-center text-[#676790] hover:text-[#090976] transition cursor-pointer" title="خروجی آرشیو یادگاری‌ها (JSON)">
+                <i class="fa-solid fa-arrow-down-to-bracket fa-download text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="brand-intro" aria-hidden="true">
+        <div class="kicker">NOVO MEMORY WALL</div>
+        <h2>یک جمله از تو،<br><span>یک خاطره برای همیشه.</span></h2>
+        <p>یادگاری‌ات را بنویس و امضا کن؛ نوشته تو در میان جهان سه‌بعدی نوو زنده می‌ماند.</p>
+    </div>
+
+    <!-- راهنمای بسیار ظریف و دکمه ثبت در پایین صفحه -->
+    <div class="brand-cta-wrap fixed bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 w-full px-5 max-w-sm">
+        <p class="text-[11px] text-[#676790]/80 tracking-wide text-center">
+            جهان یادگاری‌ها را لمس کنید و بچرخانید
+        </p>
+        <button id="open-modal-btn" class="btn-prestige w-full py-3.5 px-7 rounded-full font-bold text-sm sm:text-[15px] tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+            <i class="fa-solid fa-pen-fancy text-xs"></i>
+            <span>یادگاری‌ام را ثبت می‌کنم</span>
+        </button>
+    </div>
+
+    <!-- مودال مینیمال و لوکس ثبت امضا -->
+    <div id="sign-modal" class="hidden fixed inset-0 z-50 pointer-events-auto flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto">
+        <div class="luxury-modal w-full max-w-lg rounded-3xl p-6 sm:p-8 relative my-auto pointer-events-auto">
+            <!-- دکمه بستن -->
+            <button type="button" id="close-modal-btn" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-[#676790] hover:text-white flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <!-- سرصفحه مودال -->
+            <div class="mb-6">
+                <div class="text-[11px] font-semibold tracking-widest text-[#0b0b9f] uppercase mb-1">
+                    NOVO DIGITAL GUESTBOOK
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-[#090976]">
+                    یادگاری تو برای نوو
+                </h2>
+                <p class="text-xs text-[#676790] mt-1">
+                    جمله و امضای شما به صورت سه‌بعدی در جهان یادگاری‌های نوو نمایش داده می‌شود.
+                </p>
+            </div>
+
+            <form id="signature-form" class="space-y-5" novalidate>
+                <!-- نام و سمت (اختیاری) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-medium text-[#676790] mb-1.5">نام و نام خانوادگی</label>
+                        <input type="text" id="author-name" maxlength="35" placeholder="مهمان ویژه (اختیاری)"
+                            class="minimal-input w-full px-4 py-2.5 rounded-xl text-sm text-[#090976] placeholder-white/25">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-[#676790] mb-1.5">عنوان / تخصص</label>
+                        <input type="text" id="author-role" maxlength="35" placeholder="مثلاً: داروساز / پژوهشگر"
+                            class="minimal-input w-full px-4 py-2.5 rounded-xl text-sm text-[#090976] placeholder-white/25">
+                    </div>
+                </div>
+
+                <!-- جمله یادگاری -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-[11px] font-medium text-[#676790]">جمله یادگاری <span class="text-[#0b0b9f]">*</span></label>
+                        <span id="char-counter" class="text-[11px] text-[#676790]/70 tabular-nums">0 / 120</span>
+                    </div>
+                    <textarea id="message-text" required rows="2" maxlength="120" placeholder="پیام یا آرزوی خود را برای این رویداد بنویسید..."
+                        class="minimal-input w-full px-4 py-3 rounded-xl text-sm text-[#090976] placeholder-white/25 resize-none leading-relaxed"></textarea>
+
+                    <!-- جملات آماده مینیمال -->
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">
+                        <button type="button" class="preset-msg text-[11px] px-3 py-1 rounded-full bg-white/[0.03] hover:bg-[#0b0b9f]/15 border border-white/10 hover:border-[#0b0b9f]/40 text-[#676790] hover:text-[#090976] transition cursor-pointer">
+                            با آرزوی سلامتی و نوآوری در داروسازی ایران
+                        </button>
+                        <button type="button" class="preset-msg text-[11px] px-3 py-1 rounded-full bg-white/[0.03] hover:bg-[#0b0b9f]/15 border border-white/10 hover:border-[#0b0b9f]/40 text-[#676790] hover:text-[#090976] transition cursor-pointer">
+                            سپاس از برگزاری این رویداد ارزشمند و الهام‌بخش
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بوم امضای دیجیتال -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-[11px] font-medium text-[#676790] flex items-center gap-1.5">
+                            <span>امضای دیجیتال</span>
+                            <span class="text-[#0b0b9f]">*</span>
+                        </label>
+                        <div class="flex items-center gap-2.5">
+                            <!-- انتخاب رنگ جوهر برند -->
+                            <button type="button" data-color="#0b0b9f" class="ink-color w-4 h-4 rounded-full bg-[#0b0b9f] ring-2 ring-white/80 ring-offset-2 ring-offset-[#ffffff] cursor-pointer" title="آبی نوو"></button>
+                            <button type="button" data-color="#ffffff" class="ink-color w-4 h-4 rounded-full bg-[#ffffff] opacity-60 hover:opacity-100 cursor-pointer" title="سفید"></button>
+                            <button type="button" data-color="#6b72d9" class="ink-color w-4 h-4 rounded-full bg-[#6b72d9] opacity-60 hover:opacity-100 cursor-pointer" title="بنفش روشن"></button>
+                            <span class="h-3.5 w-[1px] bg-white/10 mx-0.5"></span>
+                            <button type="button" id="clear-sign-btn" class="text-[11px] text-[#676790] hover:text-[#090976] flex items-center gap-1 transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                                <span>پاک کردن</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#f5f7ff]">
+                        <canvas id="signature-pad" class="w-full h-32 sm:h-36 block"></canvas>
+                        <!-- خط راهنمای ظریف امضا -->
+                        <div class="absolute bottom-7 left-10 right-10 border-b border-white/[0.08] pointer-events-none"></div>
+                        <div id="sign-placeholder" class="absolute inset-0 flex items-center justify-center pointer-events-none text-white/20 text-xs tracking-wide">
+                            امضای خود را اینجا رسم کنید
+                        </div>
+                    </div>
+                </div>
+
+                <!-- دکمه ثبت نهایی -->
+                <button type="button" id="submit-signature-btn" class="btn-prestige w-full py-3.5 rounded-full font-bold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer mt-2 relative z-10">
+                    <span>ثبت در تالار یادگاری</span>
+                    <i class="fa-solid fa-circle-check text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال نمایش بزرگ‌نمایی اثر انتخاب‌شده -->
+    <div id="inspect-modal" class="hidden fixed inset-0 z-50 pointer-events-auto flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="luxury-modal max-w-md w-full rounded-3xl p-7 sm:p-8 text-center relative">
+            <button id="close-inspect-btn" class="absolute top-5 left-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-[#676790] hover:text-white flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <div class="w-8 h-[1px] bg-[#0b0b9f]/60 mx-auto mb-5"></div>
+
+            <p id="inspect-message" class="text-base sm:text-lg font-medium text-[#090976] leading-relaxed mb-6 px-2"></p>
+
+            <div class="bg-[#f5f7ff] border border-white/[0.07] rounded-2xl p-3 mb-5 flex items-center justify-center min-h-[104px]">
+                <canvas id="inspect-sign-canvas" class="w-full h-24 block"></canvas>
+            </div>
+
+            <div class="text-sm font-bold text-[#0b0b9f]" id="inspect-author"></div>
+            <div class="text-xs text-[#676790] mt-1" id="inspect-role"></div>
+            <div class="text-[10px] text-[#676790]/60 mt-3 tracking-wider" id="inspect-date"></div>
+        </div>
+    </div>
+
+    <!-- اعلان توست مینیمال -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-[-8px]">
+        <div id="toast-box" class="luxury-glass px-5 py-2.5 rounded-full border border-[#0b0b9f]/40 text-[#090976] text-xs font-medium flex items-center gap-2.5 shadow-2xl">
+            <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#0b0b9f]"></span>
+            <span id="toast-text">یادگاری شما با موفقیت ثبت شد</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ========================================================
+         * سیستم صوتی بسیار لطیف و مینیمال (Web Audio API)
+         * ========================================================
+         */
+        class GalleryAudio {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AC();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playSoftChime() {
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const freqs = [523.25, 659.25, 987.77]; // آکورد ملایم Cmaj7
+                    freqs.forEach((f, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now + i * 0.09);
+                        gain.gain.setValueAtTime(0.08, now + i * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.09 + 0.65);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.09);
+                        osc.stop(now + i * 0.09 + 0.68);
+                    });
+                } catch (e) {}
+            }
+            playSoftTap() {
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(580, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } catch (e) {}
+            }
+        }
+        const galleryAudio = new GalleryAudio();
+
+        /**
+         * ========================================================
+         * داده‌های پیش‌فرض و ذخیره‌سازی محلی (LocalStorage)
+         * ========================================================
+         */
+        const STORAGE_KEY = 'pharma_luxury_gallery_3d_v2';
+
+        const DEFAULT_ENTRIES = [
+            {
+                id: 'lux-1',
+                name: 'دکتر آرش رادمنش',
+                role: 'رئیس هیئت مدیره انجمن داروسازی',
+                message: 'به امید آینده‌ای درخشان برای پژوهش‌های نوین دارویی و ارتقای سلامت جامعه.',
+                date: '۱۰:۱۵',
+                accent: '#0b0b9f',
+                signatureDataUrl: null
+            },
+            {
+                id: 'lux-2',
+                name: 'دکتر نیلوفر کیانی',
+                role: 'متخصص فرمولاسیون و بیوتکنولوژی',
+                message: 'هر مولکول جدید، امیدی تازه برای زندگی انسان‌هاست. سپاس از این گردهمایی ارزشمند.',
+                date: '۱۰:۴۰',
+                accent: '#ffffff',
+                signatureDataUrl: null
+            },
+            {
+                id: 'lux-3',
+                name: 'مهندس سهراب افشار',
+                role: 'مدیر تضمین کیفیت صنعت دارو',
+                message: 'افتخار می‌کنم که در کنار برترین‌های دانش و صنعت داروسازی کشور حضور دارم.',
+                date: '۱۱:۰۵',
+                accent: '#0b0b9f',
+                signatureDataUrl: null
+            },
+            {
+                id: 'lux-4',
+                name: 'دکتر مریم سپهری',
+                role: 'داروساز بالینی و پژوهشگر',
+                message: 'هم‌افزایی علم، فناوری و تعهد حرفه‌ای رمز ماندگاری ما در حوزه درمان است.',
+                date: '۱۱:۲۰',
+                accent: '#6b72d9',
+                signatureDataUrl: null
+            },
+            {
+                id: 'lux-5',
+                name: 'دکتر کیوان پارسا',
+                role: 'مدیر تحقیق و توسعه (R&D)',
+                message: 'رویدادی باوقار و سرشار از ایده‌های خلاقانه برای نسل آینده داروهای هوشمند.',
+                date: '۱۱:۴۵',
+                accent: '#0b0b9f',
+                signatureDataUrl: null
+            }
+        ];
+
+        let entries = [];
+
+        function loadEntries() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        entries = parsed.map(entry => ({
+                            ...entry,
+                            accent: ['#e5c76b', '#f8fafc', '#94a3b8'].includes(entry.accent)
+                                ? '#0b0b9f'
+                                : (entry.accent || '#0b0b9f')
+                        }));
+                        document.getElementById('total-count').textContent = entries.length.toLocaleString('fa-IR');
+                        return;
+                    }
+                }
+            } catch (e) {}
+            entries = [...DEFAULT_ENTRIES];
+            saveEntries();
+        }
+
+        function saveEntries() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (e) {}
+            document.getElementById('total-count').textContent = entries.length.toLocaleString('fa-IR');
+        }
+
+        /**
+         * ========================================================
+         * بوم امضای دیجیتال با ذخیره مختصات برداری (Vector Strokes)
+         * ========================================================
+         */
+        const signCanvas = document.getElementById('signature-pad');
+        const signCtx = signCanvas.getContext('2d');
+        const signPlaceholder = document.getElementById('sign-placeholder');
+        let isDrawing = false;
+        let hasDrawnSignature = false;
+        let currentInkColor = '#0b0b9f';
+        let recordedStrokes = [];
+        let currentStroke = null;
+
+        function resizeSignaturePad() {
+            const rect = signCanvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            signCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            signCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            signCtx.setTransform(1, 0, 0, 1, 0, 0);
+            signCtx.scale(dpr, dpr);
+            signCtx.lineCap = 'round';
+            signCtx.lineJoin = 'round';
+            signCtx.lineWidth = 2.6;
+            signCtx.strokeStyle = currentInkColor;
+
+            if (recordedStrokes.length > 0) {
+                renderStrokesOnCanvas(signCtx, recordedStrokes, rect.width, rect.height, currentInkColor, 2.6);
+            }
+        }
+
+        function clearSignaturePad() {
+            const rect = signCanvas.getBoundingClientRect();
+            signCtx.clearRect(0, 0, rect.width, rect.height);
+            recordedStrokes = [];
+            currentStroke = null;
+            hasDrawnSignature = false;
+            signPlaceholder.classList.remove('hidden');
+        }
+
+        function getPointerPos(e) {
+            const rect = signCanvas.getBoundingClientRect();
+            const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+            const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+            const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+            return {
+                x,
+                y,
+                nx: rect.width > 0 ? x / rect.width : 0,
+                ny: rect.height > 0 ? y / rect.height : 0
+            };
+        }
+
+        signCanvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            signCanvas.setPointerCapture(e.pointerId);
+            isDrawing = true;
+            hasDrawnSignature = true;
+            signPlaceholder.classList.add('hidden');
+            const pos = getPointerPos(e);
+            currentStroke = [{ x: pos.nx, y: pos.ny }];
+            recordedStrokes.push(currentStroke);
+
+            signCtx.strokeStyle = currentInkColor;
+            signCtx.lineWidth = 2.6;
+            signCtx.beginPath();
+            signCtx.moveTo(pos.x, pos.y);
+            signCtx.lineTo(pos.x + 0.1, pos.y + 0.1);
+            signCtx.stroke();
+        });
+
+        signCanvas.addEventListener('pointermove', (e) => {
+            if (!isDrawing || !currentStroke) return;
+            e.preventDefault();
+            const pos = getPointerPos(e);
+            currentStroke.push({ x: pos.nx, y: pos.ny });
+            signCtx.lineTo(pos.x, pos.y);
+            signCtx.stroke();
+        });
+
+        const endStroke = () => {
+            if (!isDrawing) return;
+            isDrawing = false;
+            currentStroke = null;
+        };
+
+        signCanvas.addEventListener('pointerup', endStroke);
+        signCanvas.addEventListener('pointercancel', endStroke);
+
+        // رندر برداری خطوط امضا روی بوم کارت سه‌بعدی یا مودال
+        function renderStrokesOnCanvas(ctx, strokes, boxW, boxH, color, lineWidth = 3) {
+            if (!strokes || strokes.length === 0) return;
+            ctx.save();
+            ctx.strokeStyle = color || '#0b0b9f';
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            strokes.forEach(stroke => {
+                if (!stroke || stroke.length === 0) return;
+                ctx.beginPath();
+                const p0 = stroke[0];
+                ctx.moveTo(p0.x * boxW, p0.y * boxH);
+                if (stroke.length === 1) {
+                    ctx.lineTo(p0.x * boxW + 0.4, p0.y * boxH + 0.4);
+                } else {
+                    for (let i = 1; i < stroke.length; i++) {
+                        ctx.lineTo(stroke[i].x * boxW, stroke[i].y * boxH);
+                    }
+                }
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        // انتخاب رنگ جوهر امضا
+        document.querySelectorAll('.ink-color').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.ink-color').forEach(b => {
+                    b.classList.remove('ring-2', 'ring-white/80', 'ring-offset-2', 'ring-offset-[#ffffff]');
+                    b.classList.add('opacity-60');
+                });
+                btn.classList.add('ring-2', 'ring-white/80', 'ring-offset-2', 'ring-offset-[#ffffff]');
+                btn.classList.remove('opacity-60');
+                currentInkColor = btn.dataset.color;
+                signCtx.strokeStyle = currentInkColor;
+
+                const rect = signCanvas.getBoundingClientRect();
+                signCtx.clearRect(0, 0, rect.width, rect.height);
+                renderStrokesOnCanvas(signCtx, recordedStrokes, rect.width, rect.height, currentInkColor, 2.6);
+            });
+        });
+
+        document.getElementById('clear-sign-btn').addEventListener('click', clearSignaturePad);
+
+        /**
+         * امضای خوشنویسی مینیمال خودکار برای نمونه‌های پیش‌فرض
+         */
+        function drawGeneratedCalligraphy(ctx, name, boxX, boxY, boxW, boxH, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            let seed = 0;
+            for (let i = 0; i < name.length; i++) seed += name.charCodeAt(i) * (i + 1);
+
+            const startX = boxX + boxW * 0.14;
+            const centerY = boxY + boxH * 0.54;
+            ctx.moveTo(startX, centerY + 6);
+            for (let step = 0; step <= 18; step++) {
+                const t = step / 18;
+                const px = startX + t * (boxW * 0.72);
+                const py = centerY + Math.sin(t * Math.PI * 3.5 + seed) * (boxH * 0.22) * (1 - t * 0.35) - t * 8;
+                ctx.lineTo(px, py);
+            }
+            ctx.moveTo(startX + 14, centerY + boxH * 0.22);
+            ctx.quadraticCurveTo(boxX + boxW * 0.5, centerY + boxH * 0.12, startX + boxW * 0.7, centerY + boxH * 0.2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * ========================================================
+         * موتور سه‌بعدی Three.js - گالری معماری مینیمال و لوکس
+         * ========================================================
+         */
+        let scene, camera, renderer, controls;
+        let wallGroup, dustMesh, dnaHelixGroup;
+        let cardObjects = [];
+        let burstParticles = [];
+
+        let autoShowcase = true;
+        let showcaseTimer = 0;
+        let showcaseIndex = 0;
+        let focusTargetPos = null;
+        let focusTimer = 0;
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        function initThree() {
+            const canvas = document.getElementById('webgl-canvas');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xf4f6ff, 0.02);
+
+            camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 150);
+            camera.position.set(0, 1.2, 23);
+
+            renderer = new THREE.WebGLRenderer({
+                canvas,
+                antialias: true,
+                alpha: true,
+                powerPreference: 'high-performance'
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.045;
+            controls.minDistance = 8;
+            controls.maxDistance = 38;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.42;
+
+            controls.addEventListener('start', () => {
+                focusTargetPos = null;
+            });
+
+            setupStudioLights();
+            createAmbientDust();
+            createCentralDNAHelix();
+
+            wallGroup = new THREE.Group();
+            scene.add(wallGroup);
+
+            rebuildAllCards(false);
+
+            window.addEventListener('resize', onResize);
+            canvas.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+            });
+            canvas.addEventListener('pointerup', onCanvasClick);
+        }
+
+        /**
+         * نورپردازی گالری استودیویی (گرم و ملایم)
+         */
+        function setupStudioLights() {
+            const ambient = new THREE.AmbientLight(0xffffff, 0.9);
+            scene.add(ambient);
+
+            const keyLight = new THREE.PointLight(0xaeb4ff, 1.35, 55);
+            keyLight.position.set(14, 16, 18);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.PointLight(0xdbeafe, 0.85, 55);
+            fillLight.position.set(-16, -10, 14);
+            scene.add(fillLight);
+
+            const rimGoldLight = new THREE.PointLight(0x0b0b9f, 1.1, 24);
+            rimGoldLight.position.set(0, 4, 5);
+            scene.add(rimGoldLight);
+        }
+
+        /**
+         * ساخت مارپیچ دوگانه DNA لوکس و مینیمال در مرکز حلقه کارت‌ها
+         */
+        function createCentralDNAHelix() {
+            dnaHelixGroup = new THREE.Group();
+            dnaHelixGroup.position.set(0, 0, 0);
+
+            const turns = 2.4;
+            const height = 10.6;
+            const radius = 1.45;
+            const samples = 140;
+
+            const strandAPoints = [];
+            const strandBPoints = [];
+
+            for (let i = 0; i <= samples; i++) {
+                const t = i / samples;
+                const angle = t * turns * Math.PI * 2;
+                const y = (t - 0.5) * height;
+
+                strandAPoints.push(new THREE.Vector3(
+                    Math.cos(angle) * radius,
+                    y,
+                    Math.sin(angle) * radius
+                ));
+
+                strandBPoints.push(new THREE.Vector3(
+                    Math.cos(angle + Math.PI) * radius,
+                    y,
+                    Math.sin(angle + Math.PI) * radius
+                ));
+            }
+
+            // رشته اول ستون فقرات: طلایی شامپاینی صیقلی
+            const curveA = new THREE.CatmullRomCurve3(strandAPoints);
+            const tubeGeoA = new THREE.TubeGeometry(curveA, 128, 0.085, 16, false);
+            const tubeMatA = new THREE.MeshStandardMaterial({
+                color: 0x0b0b9f,
+                emissive: 0x07076d,
+                emissiveIntensity: 0.25,
+                roughness: 0.22,
+                metalness: 0.88
+            });
+            const strandAMesh = new THREE.Mesh(tubeGeoA, tubeMatA);
+            dnaHelixGroup.add(strandAMesh);
+
+            // رشته دوم ستون فقرات: سفید عاجی / پلاتینی لطیف
+            const curveB = new THREE.CatmullRomCurve3(strandBPoints);
+            const tubeGeoB = new THREE.TubeGeometry(curveB, 128, 0.08, 16, false);
+            const tubeMatB = new THREE.MeshStandardMaterial({
+                color: 0x9ca5ff,
+                emissive: 0x3939a5,
+                emissiveIntensity: 0.18,
+                roughness: 0.26,
+                metalness: 0.75
+            });
+            const strandBMesh = new THREE.Mesh(tubeGeoB, tubeMatB);
+            dnaHelixGroup.add(strandBMesh);
+
+            // پل‌های جفت‌باز و گره‌های ظریف اتصال دو رشته
+            const rungCount = 26;
+            const rungGeo = new THREE.CylinderGeometry(0.024, 0.024, radius * 2, 10);
+            rungGeo.rotateZ(Math.PI / 2);
+
+            const rungMat = new THREE.MeshStandardMaterial({
+                color: 0xdfe3ff,
+                emissive: 0x2323c6,
+                emissiveIntensity: 0.22,
+                transparent: true,
+                opacity: 0.58,
+                roughness: 0.35,
+                metalness: 0.5
+            });
+
+            const nodeGeo = new THREE.SphereGeometry(0.115, 14, 14);
+            const goldNodeMat = new THREE.MeshStandardMaterial({
+                color: 0x0b0b9f,
+                emissive: 0x1010ad,
+                emissiveIntensity: 0.32,
+                roughness: 0.2,
+                metalness: 0.9
+            });
+            const platinumNodeMat = new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                emissive: 0x5555c5,
+                emissiveIntensity: 0.2,
+                roughness: 0.25,
+                metalness: 0.75
+            });
+
+            for (let r = 1; r < rungCount; r++) {
+                const rt = r / rungCount;
+                const angle = rt * turns * Math.PI * 2;
+                const y = (rt - 0.5) * height;
+
+                const pA = new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+                const pB = new THREE.Vector3(Math.cos(angle + Math.PI) * radius, y, Math.sin(angle + Math.PI) * radius);
+
+                const rungMesh = new THREE.Mesh(rungGeo, rungMat);
+                rungMesh.position.set(0, y, 0);
+                rungMesh.rotation.y = -angle;
+                dnaHelixGroup.add(rungMesh);
+
+                const nodeA = new THREE.Mesh(nodeGeo, goldNodeMat);
+                nodeA.position.copy(pA);
+                dnaHelixGroup.add(nodeA);
+
+                const nodeB = new THREE.Mesh(nodeGeo, platinumNodeMat);
+                nodeB.position.copy(pB);
+                dnaHelixGroup.add(nodeB);
+            }
+
+            // حلقه‌های ظریف بالا و پایین محور مارپیچ برای تکمیل پرستیژ معماری
+            const capRingGeo = new THREE.TorusGeometry(radius * 0.72, 0.02, 12, 48);
+            capRingGeo.rotateX(Math.PI / 2);
+            const capRingMat = new THREE.MeshStandardMaterial({
+                color: 0x0b0b9f,
+                roughness: 0.3,
+                metalness: 0.85,
+                transparent: true,
+                opacity: 0.45
+            });
+
+            const topRing = new THREE.Mesh(capRingGeo, capRingMat);
+            topRing.position.y = height * 0.52;
+            dnaHelixGroup.add(topRing);
+
+            const bottomRing = new THREE.Mesh(capRingGeo, capRingMat);
+            bottomRing.position.y = -height * 0.52;
+            dnaHelixGroup.add(bottomRing);
+
+            scene.add(dnaHelixGroup);
+        }
+
+        /**
+         * ذرات غبار طلایی بسیار ظریف در فضای تاریک گالری
+         */
+        function createAmbientDust() {
+            const count = 240;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+
+            const goldCol = new THREE.Color(0x0b0b9f);
+            const ivoryCol = new THREE.Color(0x94a3b8);
+
+            for (let i = 0; i < count; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 60;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+
+                const col = i % 3 === 0 ? goldCol : ivoryCol;
+                colors[i * 3] = col.r;
+                colors[i * 3 + 1] = col.g;
+                colors[i * 3 + 2] = col.b;
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.PointsMaterial({
+                size: 0.14,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.45
+            });
+
+            dustMesh = new THREE.Points(geo, mat);
+            scene.add(dustMesh);
+        }
+
+        /**
+         * تولید بافت باکیفیت کارت گالری (Matte Obsidian & Gold Hairline)
+         */
+        function createCardTexture(entry) {
+            const canvas = document.createElement('canvas');
+            const w = 760;
+            const h = 480;
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+
+            const accent = entry.accent || '#0b0b9f';
+
+            ctx.clearRect(0, 0, w, h);
+
+            // پس‌زمینه روشن با هاله آبی هماهنگ با هویت نوو
+            const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+            bgGrad.addColorStop(0, '#ffffff');
+            bgGrad.addColorStop(1, '#edf0ff');
+
+            roundRect(ctx, 8, 8, w - 16, h - 16, 28);
+            ctx.fillStyle = bgGrad;
+            ctx.fill();
+
+            // قاب خطی بیرونی بسیار ظریف
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(11, 11, 159, 0.38)';
+            ctx.stroke();
+
+            // قاب خطی داخلی ظریف (Double Hairline Gallery Frame)
+            roundRect(ctx, 20, 20, w - 40, h - 40, 20);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(11, 11, 159, 0.09)';
+            ctx.stroke();
+
+            // نشانگر کوچک طلایی در بالای کارت
+            ctx.fillStyle = accent;
+            roundRect(ctx, w - 95, 42, 42, 3, 1.5);
+            ctx.fill();
+
+            // زمان ثبت با تایپوگرافی مینیمال در سمت چپ بالا
+            ctx.font = '500 18px "Vazirmatn", "IBM Plex Sans Arabic", sans-serif';
+            ctx.fillStyle = 'rgba(142, 146, 155, 0.72)';
+            ctx.textAlign = 'left';
+            ctx.direction = 'rtl';
+            ctx.fillText(entry.date || '', 50, 52);
+
+            // رندر جمله یادگاری با تایپوگرافی خوانا و باوقار
+            ctx.fillStyle = '#090976';
+            ctx.font = '600 27px "Vazirmatn", "IBM Plex Sans Arabic", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.direction = 'rtl';
+            wrapTextRTL(ctx, `« ${entry.message} »`, w - 52, 112, w - 104, 46);
+
+            // خط جداکننده افقی بسیار ظریف
+            ctx.strokeStyle = 'rgba(11, 11, 159, 0.10)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(52, 266);
+            ctx.lineTo(w - 52, 266);
+            ctx.stroke();
+
+            // کادر محل امضا در سمت چپ پایین کارت
+            const sigBoxX = 50;
+            const sigBoxY = 286;
+            const sigBoxW = 260;
+            const sigBoxH = 136;
+
+            roundRect(ctx, sigBoxX, sigBoxY, sigBoxW, sigBoxH, 16);
+            ctx.fillStyle = 'rgba(239, 241, 255, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(11, 11, 159, 0.10)';
+            ctx.stroke();
+
+            // رندر برداری امضا بدون هیچ‌گونه تاخیر
+            if (entry.strokes && entry.strokes.length > 0) {
+                ctx.save();
+                ctx.translate(sigBoxX + 14, sigBoxY + 12);
+                renderStrokesOnCanvas(ctx, entry.strokes, sigBoxW - 28, sigBoxH - 24, accent, 3.6);
+                ctx.restore();
+            } else if (entry.signatureDataUrl) {
+                const img = new Image();
+                img.onload = () => {
+                    const ratio = Math.min((sigBoxW - 24) / img.width, (sigBoxH - 20) / img.height);
+                    const sw = img.width * ratio;
+                    const sh = img.height * ratio;
+                    ctx.drawImage(img, sigBoxX + (sigBoxW - sw) / 2, sigBoxY + (sigBoxH - sh) / 2, sw, sh);
+                    texture.needsUpdate = true;
+                };
+                img.src = entry.signatureDataUrl;
+            } else {
+                drawGeneratedCalligraphy(ctx, entry.name, sigBoxX, sigBoxY, sigBoxW, sigBoxH, accent);
+            }
+
+            // نام و عنوان نویسنده در سمت راست پایین
+            ctx.textAlign = 'right';
+            ctx.direction = 'rtl';
+            ctx.fillStyle = accent;
+            ctx.font = '700 25px "IBM Plex Sans Arabic", "Vazirmatn", sans-serif';
+            ctx.fillText(entry.name, w - 52, 336);
+
+            if (entry.role) {
+                ctx.fillStyle = '#676790';
+                ctx.font = '400 19px "Vazirmatn", "IBM Plex Sans Arabic", sans-serif';
+                ctx.fillText(entry.role, w - 52, 376);
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.anisotropy = 4;
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        function wrapTextRTL(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currentY = y;
+            let lineCount = 0;
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                    lineCount++;
+                    if (lineCount >= 3) break;
+                } else {
+                    line = testLine;
+                }
+            }
+            if (lineCount < 3) {
+                ctx.fillText(line.trim(), x, currentY);
+            }
+        }
+
+        /**
+         * چیدمان معماری استوانه‌ای متوازن در فضای سه‌بعدی
+         */
+        function computeCardTargetPosition(index, total) {
+            const radius = Math.max(9.5, Math.min(14.5, 8.2 + total * 0.25));
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const theta = index * goldenAngle * 1.65;
+
+            const verticalSpread = Math.min(10.5, 4.5 + total * 0.32);
+            const normalizedY = total <= 1 ? 0 : ((index / (total - 1)) * 2 - 1);
+            const y = normalizedY * (verticalSpread * 0.52) + Math.sin(index * 1.2) * 0.6;
+
+            const x = Math.cos(theta) * radius;
+            const z = Math.sin(theta) * radius;
+
+            return new THREE.Vector3(x, y, z);
+        }
+
+        /**
+         * ساخت مش سه‌بعدی کارت گالری
+         */
+        function create3DCardMesh(entry, index, total, animateFlyIn = false) {
+            const cardGroup = new THREE.Group();
+            const targetPos = computeCardTargetPosition(index, total);
+
+            const cardWidth = 4.3;
+            const cardHeight = 2.72;
+
+            // قاب فلزی بسیار باریک پشت کارت
+            const frameGeo = new THREE.BoxGeometry(cardWidth + 0.06, cardHeight + 0.06, 0.05);
+            const frameMat = new THREE.MeshStandardMaterial({
+                color: 0xc9cef4,
+                roughness: 0.35,
+                metalness: 0.8
+            });
+            const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+            cardGroup.add(frameMesh);
+
+            // صفحه جلویی کارت با بافت High-DPI
+            const frontGeo = new THREE.PlaneGeometry(cardWidth, cardHeight);
+            const cardTexture = createCardTexture(entry);
+            const frontMat = new THREE.MeshBasicMaterial({
+                map: cardTexture,
+                color: 0xffffff,
+                transparent: true,
+                side: THREE.DoubleSide
+            });
+            const frontMesh = new THREE.Mesh(frontGeo, frontMat);
+            frontMesh.position.z = 0.035;
+            frontMesh.userData = { entry };
+            cardGroup.add(frontMesh);
+
+            if (animateFlyIn) {
+                cardGroup.position.set(0, -9, 14);
+                cardGroup.scale.set(0.25, 0.25, 0.25);
+            } else {
+                cardGroup.position.copy(targetPos);
+            }
+
+            cardGroup.lookAt(targetPos.x * 2, targetPos.y, targetPos.z * 2);
+            wallGroup.add(cardGroup);
+
+            const cardObj = {
+                group: cardGroup,
+                frontMesh,
+                entry,
+                targetPos,
+                floatOffset: Math.random() * Math.PI * 2,
+                isFlyingIn: animateFlyIn
+            };
+            cardObjects.push(cardObj);
+            return cardObj;
+        }
+
+        function rebuildAllCards(animateNewest = false) {
+            while (wallGroup.children.length > 0) {
+                wallGroup.remove(wallGroup.children[0]);
+            }
+            cardObjects = [];
+
+            entries.forEach((entry, idx) => {
+                const isNewest = animateNewest && idx === 0;
+                create3DCardMesh(entry, idx, entries.length, isNewest);
+            });
+
+            if (animateNewest && cardObjects.length > 0) {
+                const newest = cardObjects[0];
+                spawnGoldDustBurst(newest.targetPos);
+                focusOnCard(newest);
+            }
+        }
+
+        function focusOnCard(cardObj) {
+            if (!cardObj) return;
+            const worldPos = new THREE.Vector3();
+            cardObj.group.getWorldPosition(worldPos);
+
+            const dir = worldPos.clone().normalize();
+            if (dir.lengthSq() === 0) dir.set(0, 0, 1);
+
+            focusTargetPos = worldPos.clone().add(dir.multiplyScalar(7.6));
+            focusTargetPos.y += 0.2;
+            focusTimer = 4.5;
+        }
+
+        /**
+         * ذرات نورانی طلایی لطیف هنگام ثبت اثر جدید
+         */
+        function spawnGoldDustBurst(pos) {
+            const geo = new THREE.SphereGeometry(0.06, 8, 8);
+            const colors = [0x0b0b9f, 0xf8fafc, 0x2323c6];
+
+            for (let i = 0; i < 24; i++) {
+                const mat = new THREE.MeshBasicMaterial({
+                    color: colors[i % colors.length],
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(pos);
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI;
+                const spd = 1.6 + Math.random() * 3.2;
+
+                wallGroup.add(mesh);
+                burstParticles.push({
+                    mesh,
+                    vx: Math.sin(phi) * Math.cos(theta) * spd,
+                    vy: Math.cos(phi) * spd,
+                    vz: Math.sin(phi) * Math.sin(theta) * spd,
+                    life: 1.0
+                });
+            }
+        }
+
+        function onCanvasClick(e) {
+            const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            if (moveDist > 6) return;
+
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const meshes = cardObjects.map(c => c.frontMesh);
+            const hits = raycaster.intersectObjects(meshes);
+
+            if (hits.length > 0) {
+                const entry = hits[0].object.userData.entry;
+                if (entry) {
+                    galleryAudio.playSoftTap();
+                    openInspectModal(entry);
+                }
+            }
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * ========================================================
+         * مدیریت رابط کاربری، مودال‌ها و ثبت امضا
+         * ========================================================
+         */
+        const signModal = document.getElementById('sign-modal');
+        const inspectModal = document.getElementById('inspect-modal');
+        const messageInput = document.getElementById('message-text');
+        const charCounter = document.getElementById('char-counter');
+
+        document.getElementById('open-modal-btn').addEventListener('click', () => {
+            signModal.classList.remove('hidden');
+            setTimeout(resizeSignaturePad, 30);
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            signModal.classList.add('hidden');
+        });
+
+        messageInput.addEventListener('input', () => {
+            charCounter.textContent = `${messageInput.value.length} / 120`;
+        });
+
+        document.querySelectorAll('.preset-msg').forEach(btn => {
+            btn.addEventListener('click', () => {
+                messageInput.value = btn.textContent.trim();
+                charCounter.textContent = `${messageInput.value.length} / 120`;
+            });
+        });
+
+        // ثبت امضا و جمله یادگاری
+        function handleSignatureSubmit(e) {
+            if (e) e.preventDefault();
+
+            const rawName = document.getElementById('author-name').value.trim();
+            const role = document.getElementById('author-role').value.trim();
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                showToast('لطفاً جمله یادگاری خود را بنویسید', 'error');
+                messageInput.focus();
+                return;
+            }
+
+            if (!hasDrawnSignature && recordedStrokes.length === 0) {
+                showToast('لطفاً امضای خود را در کادر رسم کنید', 'error');
+                return;
+            }
+
+            const name = rawName || 'مهمان ویژه';
+            const sigDataUrl = hasDrawnSignature ? signCanvas.toDataURL('image/png') : null;
+            const savedStrokes = hasDrawnSignature ? JSON.parse(JSON.stringify(recordedStrokes)) : null;
+            const nowStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+            const newEntry = {
+                id: 'lux-' + Date.now(),
+                name,
+                role: role || 'شرکت‌کننده رویداد',
+                message,
+                date: nowStr,
+                accent: currentInkColor,
+                strokes: savedStrokes,
+                signatureDataUrl: sigDataUrl
+            };
+
+            entries.unshift(newEntry);
+            saveEntries();
+
+            galleryAudio.playSoftChime();
+            signModal.classList.add('hidden');
+
+            document.getElementById('signature-form').reset();
+            charCounter.textContent = '0 / 120';
+            clearSignaturePad();
+
+            rebuildAllCards(true);
+            showToast('اثر شما در تالار یادگاری ثبت شد', 'success');
+        }
+
+        document.getElementById('submit-signature-btn').addEventListener('click', handleSignatureSubmit);
+        document.getElementById('signature-form').addEventListener('submit', handleSignatureSubmit);
+
+        // باز کردن نمای مطالعه کارت
+        function openInspectModal(entry) {
+            document.getElementById('inspect-message').textContent = `« ${entry.message} »`;
+            document.getElementById('inspect-author').textContent = entry.name;
+            document.getElementById('inspect-role').textContent = entry.role || '';
+            document.getElementById('inspect-date').textContent = entry.date || '';
+
+            const signCanvasEl = document.getElementById('inspect-sign-canvas');
+            inspectModal.classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                const rect = signCanvasEl.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                signCanvasEl.width = Math.max(1, Math.floor(rect.width * dpr));
+                signCanvasEl.height = Math.max(1, Math.floor(rect.height * dpr));
+                const ictx = signCanvasEl.getContext('2d');
+                ictx.scale(dpr, dpr);
+                ictx.clearRect(0, 0, rect.width, rect.height);
+
+                const accent = entry.accent || '#0b0b9f';
+                if (entry.strokes && entry.strokes.length > 0) {
+                    renderStrokesOnCanvas(ictx, entry.strokes, rect.width, rect.height, accent, 3.0);
+                } else if (entry.signatureDataUrl) {
+                    const img = new Image();
+                    img.onload = () => {
+                        const ratio = Math.min(rect.width / img.width, rect.height / img.height);
+                        const sw = img.width * ratio;
+                        const sh = img.height * ratio;
+                        ictx.drawImage(img, (rect.width - sw) / 2, (rect.height - sh) / 2, sw, sh);
+                    };
+                    img.src = entry.signatureDataUrl;
+                } else {
+                    drawGeneratedCalligraphy(ictx, entry.name, 0, 0, rect.width, rect.height, accent);
+                }
+            });
+        }
+
+        document.getElementById('close-inspect-btn').addEventListener('click', () => {
+            inspectModal.classList.add('hidden');
+        });
+
+        // دکمه نمایش خودکار
+        const showcaseBtn = document.getElementById('showcase-btn');
+        const showcaseIcon = document.getElementById('showcase-icon');
+        showcaseBtn.addEventListener('click', () => {
+            autoShowcase = !autoShowcase;
+            controls.autoRotate = autoShowcase;
+            if (autoShowcase) {
+                showcaseIcon.className = 'fa-solid fa-play text-[9px]';
+                showcaseBtn.className = 'px-3.5 py-2 rounded-full text-[11px] font-medium flex items-center gap-2 transition cursor-pointer text-[#0b0b9f] bg-[#0b0b9f]/10 border border-[#0b0b9f]/25';
+                showToast('نمایش خودکار فعال شد');
+            } else {
+                focusTargetPos = null;
+                showcaseIcon.className = 'fa-solid fa-pause text-[9px]';
+                showcaseBtn.className = 'px-3.5 py-2 rounded-full text-[11px] font-medium flex items-center gap-2 transition cursor-pointer text-[#676790] hover:text-white bg-transparent border border-transparent';
+                showToast('چرخش خودکار متوقف شد');
+            }
+        });
+
+        // بازنشانی دوربین
+        document.getElementById('reset-cam-btn').addEventListener('click', () => {
+            focusTargetPos = null;
+            camera.position.set(0, 1.2, 23);
+            controls.target.set(0, 0, 0);
+        });
+
+        // خروجی فایل JSON
+        document.getElementById('export-btn').addEventListener('click', () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(entries, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `pharma-guestbook-${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast('فایل آرشیو یادگاری‌ها دانلود شد');
+        });
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastBox = document.getElementById('toast-box');
+            const toastDot = document.getElementById('toast-dot');
+            document.getElementById('toast-text').textContent = msg;
+
+            if (type === 'error') {
+                toastBox.className = 'luxury-glass px-5 py-2.5 rounded-full border border-rose-500/40 text-rose-200 text-xs font-medium flex items-center gap-2.5 shadow-2xl';
+                toastDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+            } else {
+                toastBox.className = 'luxury-glass px-5 py-2.5 rounded-full border border-[#0b0b9f]/40 text-[#090976] text-xs font-medium flex items-center gap-2.5 shadow-2xl';
+                toastDot.className = 'w-2 h-2 rounded-full bg-[#0b0b9f]';
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-8px]');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        /**
+         * ========================================================
+         * حلقه اصلی انیمیشن Three.js
+         * ========================================================
+         */
+        let lastTime = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min((now - lastTime) / 1000, 0.05) || 0.016;
+            lastTime = now;
+
+            if (dustMesh) {
+                dustMesh.rotation.y -= dt * 0.018;
+            }
+
+            if (dnaHelixGroup) {
+                dnaHelixGroup.rotation.y += dt * 0.42;
+                dnaHelixGroup.position.y = Math.sin(now * 0.0012) * 0.16;
+            }
+
+            cardObjects.forEach((c) => {
+                if (c.isFlyingIn) {
+                    c.group.position.lerp(c.targetPos, Math.min(1, dt * 4.2));
+                    c.group.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 4.8));
+                    if (c.group.position.distanceTo(c.targetPos) < 0.06) {
+                        c.isFlyingIn = false;
+                    }
+                } else {
+                    const hoverY = Math.sin(now * 0.0014 + c.floatOffset) * 0.12;
+                    c.group.position.y = c.targetPos.y + hoverY;
+                }
+                c.group.lookAt(c.group.position.x * 2, c.group.position.y, c.group.position.z * 2);
+            });
+
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const p = burstParticles[i];
+                p.life -= dt * 0.95;
+                if (p.life <= 0) {
+                    wallGroup.remove(p.mesh);
+                    burstParticles.splice(i, 1);
+                    continue;
+                }
+                p.mesh.position.x += p.vx * dt;
+                p.mesh.position.y += p.vy * dt;
+                p.mesh.position.z += p.vz * dt;
+                p.mesh.scale.setScalar(p.life);
+                p.mesh.material.opacity = p.life;
+            }
+
+            const isAnyModalOpen = !signModal.classList.contains('hidden') || !inspectModal.classList.contains('hidden');
+            if (autoShowcase && !isAnyModalOpen && cardObjects.length > 0 && !focusTargetPos) {
+                showcaseTimer += dt;
+                if (showcaseTimer >= 8.0) {
+                    showcaseTimer = 0;
+                    showcaseIndex = (showcaseIndex + 1) % cardObjects.length;
+                    focusOnCard(cardObjects[showcaseIndex]);
+                }
+            }
+
+            if (focusTargetPos && focusTimer > 0) {
+                focusTimer -= dt;
+                camera.position.lerp(focusTargetPos, Math.min(1, dt * 2.4));
+                if (focusTimer <= 0) {
+                    focusTargetPos = null;
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            loadEntries();
+            initThree();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
